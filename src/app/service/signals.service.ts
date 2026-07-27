@@ -2,25 +2,22 @@ import { Injectable, signal } from '@angular/core';
 import { single } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SignalsService {
+  constructor() {}
 
-  constructor() { }
+  readonly inputValues = signal('');
 
-  readonly inputValues = signal('')
-
-  setValue(val:string):void{
-    console.log('val---',val)
-    this.inputValues.set(val)
+  setValue(val: string): void {
+    console.log('val---', val);
+    this.inputValues.set(val);
   }
 
-  
-  print(count: string) {
+  print(count: string, id: string) {
     const child = document.createElement('li');
     child.innerText = count;
 
-    document.getElementById('liCotainer')?.appendChild(child);
+    document.getElementById(id)?.appendChild(child);
   }
-
 }

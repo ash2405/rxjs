@@ -14,6 +14,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'timer-interval',
+    loadComponent: () =>
+      import('./main/timer/timer.component').then((c) => c.TimerComponent),
+  },
+  {
     path: 'promise',
     loadComponent: () =>
       import('./promise/promise.component').then((c) => c.PromiseComponent),
