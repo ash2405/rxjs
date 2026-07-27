@@ -1,5 +1,5 @@
 
-<div class="flex flex-wrap p-4">
+<div class="flex flex-wrap p-4 gap-4">
   @for (item of itemList(); track item.id) {
     <div routerLink={{item.path}} class="p-10  rounded-xl shadow cursor-pointer hover:bg-slate-100">
       <span>{{ item.title }}</span>

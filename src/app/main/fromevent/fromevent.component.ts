@@ -25,8 +25,9 @@ export class FromeventComponent implements AfterViewInit {
     }
 
     let count = 1;
-    fromEvent(button.nativeElement, 'click').subscribe((res) => {
-      this.service.print(`video stram ${count++}`);
+    fromEvent(button.nativeElement, 'click')
+    .subscribe((res) => {
+      this.service.print(`video stram ${count++}`,'liCotainer');
     });
   }
 }

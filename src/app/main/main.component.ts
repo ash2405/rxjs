@@ -15,7 +15,12 @@ export class MainComponent {
        id:'formEvent',
        title:'From Event',
        path:'/from-event'
-      }
+      },
+     {
+       id:'timer',
+       title:'Timer & Interval',
+       path:'/timer-interval'
+      },
 
     ]
   )
