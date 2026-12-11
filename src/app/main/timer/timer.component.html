@@ -46,4 +46,185 @@
     </div>
     <ul id="liTimerContainer" class="m-3 grid grid-cols-3"></ul>
   </div>
+
+</div>
+
+<div class="flex gap-3">
+
+  <div class="w-full max-w-md shadow">
+    <p class="p-3 bg-slate-200">
+      Cold Observable
+      <span class="block"
+      >Work as set timeout change onces after the given time.</span
+      >
+    </p>
+    
+    <div class="p-3 flex justify-between">
+      <button
+      (click)="coldObservable()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Start
+    </button>
+  </div>
+  
+</div>
+
+ <div class="w-full max-w-md shadow">
+    <p class="p-3 bg-slate-200">
+      Hot Observable
+      <span class="block"
+      >Work as set timeout change onces after the given time.</span
+      >
+    </p>
+    
+    <div class="p-3 flex justify-between">
+      <button
+      (click)="hotObservable()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Start
+    </button>
+  </div>
+  
+</div>
+
+</div>
+
+<div class="w-full ">
+
+  <div class=" shadow">
+    <p class="p-3 bg-slate-200">
+      RXJS Opretors
+    </p>
+    
+    <div class="p-3 flex justify-between flex-wrap">
+      <button
+      (click)="mapFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Start
+    </button>
+      <button
+      (click)="sample()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Sample
+    </button>
+      <button
+      (click)="combineLatest()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Combine latest
+    </button>
+      <button
+      (click)="mergeFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Merge
+    </button>
+      <button
+      (click)="asyncsubjectFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Async Subject
+    </button>
+      <button
+      (click)="sharefun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Share Function
+    </button>
+      <button
+      (click)="refcountfun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Ref Count Function
+    </button>
+      <button
+      (click)="shareReplayFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Share Replay Function
+    </button>
+
+      <button
+      #buttonEvent
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      From Event
+    </button>
+    <input
+      type="text"
+      placeholder="Enter Text"
+      #searchInput
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl">
+
+        <button
+      (click)="timeFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+      Timer Event
+    </button>
+
+       <button
+      (click)="throwerror()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Throw Error
+    </button>
+       <button
+      (click)="pluck()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Pluck
+    </button>
+       <button
+      (click)="switchMap()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Switch Map
+    </button>
+       <button
+      (click)="mergeMap()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Merge Map
+    </button>
+       <button
+      (click)="concatFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Concat Map
+    </button>
+       <button
+      (click)="allfun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     All Function
+    </button>
+       <button
+      (click)="allfun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     All Function
+    </button>
+       <button
+      (click)="forkfun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Fork Join
+    </button>
+       <button
+      (click)="retryFun()"
+      class="p-3 m-2 shadow rounded-xl cursor-pointer hover:shadow-2xl"
+      >
+     Retry
+    </button>
+  </div>
+  
+</div>
+
+
+
 </div>
