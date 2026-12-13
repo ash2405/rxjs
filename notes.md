@@ -3147,6 +3147,17 @@ this.http.get<User[]>('/api/users').pipe(
 ).subscribe(activeUsers => {
   console.log(activeUsers);
 });
+
+# yaha per only 2 stream saath me run hogi
+import { from } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
+
+from([1, 2, 3, 4, 5]).pipe(
+  mergeMap(
+    value => this.http.get(`/api/users/${value}`),
+    2
+  )
+).subscribe(console.log);
 ```
 
 Active users ko ek array mein collect karta hai.
@@ -3391,7 +3402,100 @@ All values filter out ho gayi, so source completes without emitting. `throwIfEmp
 - [ ] 76. `defaultIfEmpty()`
 - [ ] 77. `throwIfEmpty()`
 
+# 
+  ### `queueScheduler`
+  ```ts
+    Ye tasks ko queue mein schedule karta hai aur current synchronous execution ke andar hi execute karta hai.
 
+    import { queueScheduler } from 'rxjs';
+
+    console.log('Start');
+    
+    queueScheduler.schedule(() => {
+      console.log('Queue Task');
+    });
+    
+    console.log('End');
+
+  ```
+  ### `asapScheduler`
+  ```ts
+    Ye task ko asynchronously schedule karta hai, timer-based scheduling use karta hai.
+    import { asyncScheduler } from 'rxjs';
+
+    console.log('Start');
+
+    asyncScheduler.schedule(() => {
+      console.log('Async Task');
+    });
+
+    console.log('End');
+  ```
+### `asyncScheduler`
+  ```ts
+    Ye current synchronous code complete hone ke baad task execute karta hai, generally microtask-like scheduling ke through.
+    import { asapScheduler } from 'rxjs';
+
+    console.log('Start');
+    
+    asapScheduler.schedule(() => {
+      console.log('ASAP Task');
+    });
+    
+    console.log('End');
+
+    Kisi task ko 2 seconds baad execute karna.
+
+      console.log('Start');
+      asyncScheduler.schedule(() => {
+        console.log('Execute after 2 seconds');
+      }, 2000);
+      
+      console.log('End');
+  ```
+### `animationFrameScheduler`
+  ```ts
+    Ye browser ke next animation frame ke saath task schedule karta hai.
+    import { animationFrameScheduler } from 'rxjs';
+
+    console.log('Start');
+
+    animationFrameScheduler.schedule(() => {
+      console.log('Animation Frame Task');
+    });
+
+    console.log('End');
+  ```
+## `Memory Leaks in RxJS`
+
+### `takeUntilDestroyed`
+
+    ```ts
+    private destroyRef = inject(DestroyRef);
+
+     ngOnInit() {
+      interval(1000).pipe(
+        takeUntilDestroyed(this.destroyRef)
+        ).subscribe(value => {
+        console.log(value);
+    });
+  }
+    ```
+
+### `AsyncPipe – another solution`
+  ```ts
+    Agar Observable ka data template mein display karna hai, toh AsyncPipe useful hai.
+      export class DashboardComponent {
+            data$ = interval(1000);
+          }
+      
+      <p>{{ data$ | async }}</p>
+
+    Angular AsyncPipe:
+        - Automatically subscribe karta hai.
+        - New values par template update karta hai.
+        - Component destroy hone par automatically unsubscribe karta hai.
+  ```
   
 ### Flattening Operators Relationship
 
@@ -3402,6 +3506,1155 @@ All values filter out ho gayi, so source completes without emitting. `throwIfEmp
 | concatMap() | map() + concatAll() |
 
 ---
+
+## Subscription Management
+  - Ismein hum Subscription, add(), unsubscribe(), nested subscriptions aur composite subscription management interview examples ke saath cover karenge.
+
+  ```ts
+      - Multiple observable
+        export class DashboardComponent implements OnInit, OnDestroy {
+
+        ngOnInit() {
+          interval(1000).subscribe(console.log);
+
+          interval(2000).subscribe(console.log);
+
+          interval(3000).subscribe(console.log);
+        }
+
+        ngOnDestroy() {
+          // How to unsubscribe all three?
+        }
+      }
+
+      - Solution
+        private subscription = new Subscription();
+
+      ngOnInit() {
+
+        const sub1 = interval(1000).subscribe(console.log);
+
+        const sub2 = interval(2000).subscribe(console.log);
+
+        const sub3 = interval(3000).subscribe(console.log);
+
+        this.subscription.add(sub1);
+        this.subscription.add(sub2);
+        this.subscription.add(sub3);
+      }
+
+      ngOnDestroy() {
+        this.subscription.unsubscribe();
+      }
+  ```
+
+  ```text
+    concepts coverd
+      - TestScheduler
+      - cold() vs hot()
+      - expectObservable()
+      - expectSubscriptions()
+      - Marble symbols (-, |, #, ^, !)
+      - take() testing
+      - switchMap() cancellation testing
+  ```
+
+## Custom Operator
+### `doubleValue()`
+  ```ts
+      function doubleValue() {
+        return map((value: number) => value * 2);
+      }
+
+      of(1, 2, 3).pipe(
+        doubleValue()
+      ).subscribe(console.log);
+  ```
+### `filterEven`
+  ```ts
+      import { of, filter } from 'rxjs';
+
+      function filterEven() {
+        return filter((value: number) => value % 2 === 0);
+      }
+
+      of(1, 2, 3, 4, 5, 6).pipe(
+        filterEven()
+      ).subscribe(console.log);
+  ```
+### `Teardown & Unsubscription`
+
+# RxJS Notes – Error Handling, Utility Operators & Advanced RxJS (Topics 66–89)
+
+> Language: Simple Hinglish  
+> Format: Meaning, short explanation, TypeScript example, expected output, and interview points.  
+> Examples use RxJS 7+ style imports.
+
+---
+
+# Part 1 – Error Handling & Utility Operators (66–77)
+
+## 66. `catchError()`
+
+**Meaning:** Observable mein error aane par us error ko handle karke ek replacement Observable return karta hai.
+
+**Syntax:**
+```ts
+catchError(error => replacementObservable)
+```
+
+**Example:**
+```ts
+import { of, throwError, catchError } from 'rxjs';
+
+throwError(() => new Error('API failed')).pipe(
+  catchError(error => {
+    console.log(error.message);
+    return of('Fallback data');
+  })
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+API failed
+Fallback data
+```
+
+**Understand:**
+- Error aane par `catchError()` callback execute hota hai.
+- Callback ko replacement Observable return karna hota hai.
+- Original failed Observable automatically resume nahi hota.
+
+**Angular use case:** API fail hone par fallback data ya user-friendly error message dena.
+
+---
+
+## 67. `retry()` and `retryWhen()` – Legacy Pattern
+
+### `retry()`
+
+**Meaning:** Error aane par source Observable ko dobara subscribe karta hai.
+
+**Example:**
+```ts
+import { defer, of, retry, tap } from 'rxjs';
+
+let attempts = 0;
+
+defer(() => {
+  attempts++;
+  console.log('Attempt:', attempts);
+
+  if (attempts < 3) {
+    throw new Error('Temporary failure');
+  }
+
+  return of('Success');
+}).pipe(
+  retry(2)
+).subscribe({
+  next: console.log,
+  error: error => console.log(error.message)
+});
+```
+
+**Output:**
+```text
+Attempt: 1
+Attempt: 2
+Attempt: 3
+Success
+```
+
+**Understand:**
+- `retry(2)` = initial attempt + maximum 2 retries = total 3 attempts.
+- Retry tabhi hota hai jab source error karta hai.
+- `retry()` source ko resubscribe karta hai; isliye cold source/API request dobara execute ho sakti hai.
+
+### `retryWhen()` – Legacy pattern
+
+**Meaning:** Error ke baad retry kab karna hai, ye notifier Observable se control kar sakte hain.
+
+**Example:**
+```ts
+import {
+  defer, of, retryWhen, delay, take, tap
+} from 'rxjs';
+
+let attempts = 0;
+
+defer(() => {
+  attempts++;
+  console.log('Attempt:', attempts);
+
+  if (attempts < 3) {
+    throw new Error('Temporary failure');
+  }
+
+  return of('Success');
+}).pipe(
+  retryWhen(errors =>
+    errors.pipe(
+      tap(() => console.log('Retrying after 1 second')),
+      delay(1000),
+      take(2)
+    )
+  )
+).subscribe({
+  next: console.log,
+  error: error => console.log('Final error:', error.message)
+});
+```
+
+**Understand:**
+- `retryWhen()` errors ka Observable receive karta hai.
+- Notifier jab next emit karta hai, retry trigger hota hai.
+- Notifier complete ho jaye toh retry process complete ho sakta hai; notifier error kare toh final error propagate hota hai.
+- Modern code mein common retry policies ke liye `retry({ count, delay })` prefer karo. `retryWhen()` ko legacy pattern ke roop mein samjho.
+
+**Modern `retry()` configuration example:**
+```ts
+import { retry, timer } from 'rxjs';
+
+source$.pipe(
+  retry({
+    count: 2,
+    delay: (_error, retryCount) => timer(retryCount * 1000)
+  })
+);
+```
+
+---
+
+## 68. `timeout()`
+
+**Meaning:** Given time ke andar Observable se required notification nahi aayi toh timeout error emit karta hai.
+
+**Example:**
+```ts
+import { of, timeout, catchError } from 'rxjs';
+
+of('Response').pipe(
+  timeout({ first: 2000 })
+).subscribe({
+  next: console.log,
+  error: error => console.log(error.name)
+});
+```
+
+**Output:**
+```text
+Response
+```
+
+**Timeout example:**
+```ts
+import { NEVER, timeout, catchError, of } from 'rxjs';
+
+NEVER.pipe(
+  timeout({ first: 2000 }),
+  catchError(() => of('Request timed out'))
+).subscribe(console.log);
+```
+
+**Output (after about 2 seconds):**
+```text
+Request timed out
+```
+
+**Understand:**
+- `first` first value ke liye maximum wait time set karta hai.
+- `each` consecutive values ke beech maximum gap set karta hai.
+- Timeout error ko `catchError()` se handle kar sakte hain.
+
+**Angular use case:** API response expected time ke andar na aaye toh timeout/fallback show karna.
+
+---
+
+## 69. `finalize()`
+
+**Meaning:** Observable complete, error, ya manually unsubscribe hone par callback execute karta hai.
+
+**Example:**
+```ts
+import { of, finalize } from 'rxjs';
+
+of(1, 2, 3).pipe(
+  finalize(() => console.log('Cleanup'))
+).subscribe({
+  next: console.log,
+  complete: () => console.log('Completed')
+});
+```
+
+**Output:**
+```text
+1
+2
+3
+Completed
+Cleanup
+```
+
+**Understand:**
+- `complete` callback sirf successful completion par run hota hai.
+- `finalize` completion, error, aur unsubscribe tino par run hota hai.
+- Loading indicator reset karne ke liye useful.
+
+**Angular use case:**
+```ts
+this.loading = true;
+
+this.http.get('/api/users').pipe(
+  finalize(() => this.loading = false)
+).subscribe();
+```
+
+---
+
+## 70. `tap()`
+
+**Meaning:** Side effects perform karta hai, emitted value ko transform nahi karta.
+
+**Example:**
+```ts
+import { of, tap, map } from 'rxjs';
+
+of(10, 20).pipe(
+  tap(value => console.log('Before map:', value)),
+  map(value => value * 2),
+  tap(value => console.log('After map:', value))
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+Before map: 10
+After map: 20
+20
+Before map: 20
+After map: 40
+40
+```
+
+**Understand:**
+- Logging, debugging, analytics jaise side effects ke liye.
+- Value change karni ho toh `map()` use karo.
+- `tap()` mein value return karne se stream value replace nahi hoti.
+
+---
+
+## 71. `delay()`
+
+**Meaning:** Har emitted notification ko fixed duration ke liye delay karta hai.
+
+**Example:**
+```ts
+import { of, delay } from 'rxjs';
+
+console.log('Start');
+
+of(1, 2, 3).pipe(
+  delay(1000)
+).subscribe({
+  next: console.log,
+  complete: () => console.log('Completed')
+});
+
+console.log('End');
+```
+
+**Output:**
+```text
+Start
+End
+// about 1 second later:
+1
+2
+3
+Completed
+```
+
+**Understand:**
+- Source subscription immediately start ho sakti hai.
+- Values aur completion notification delay hoti hain.
+- `delay(1000)` values ke beech 1 second ka gap create nahi karta; notifications ko same duration se shift karta hai.
+
+---
+
+## 72. `delayWhen()`
+
+**Meaning:** Har source value ke liye ek duration Observable decide karta hai. Jab duration Observable emit ya complete hota hai, corresponding value release hoti hai.
+
+**Example:**
+```ts
+import { of, delayWhen, timer } from 'rxjs';
+
+of('A', 'B', 'C').pipe(
+  delayWhen((value, index) => timer((index + 1) * 1000))
+).subscribe(console.log);
+```
+
+**Output (approximate):**
+```text
+A  // after 1 second
+B  // after 2 seconds
+C  // after 3 seconds
+```
+
+**Understand:**
+- `delay()` fixed delay sab notifications par apply karta hai.
+- `delayWhen()` har value ke liye dynamic duration Observable provide karta hai.
+- Duration Observable ki first emission ya completion value ko release kar sakti hai.
+
+---
+
+## 73. `observeOn()` and `subscribeOn()`
+
+### `observeOn()`
+
+**Meaning:** Downstream notifications ko specified scheduler par deliver karata hai.
+
+```ts
+import { of, observeOn, asyncScheduler } from 'rxjs';
+
+console.log('Start');
+
+of(1, 2).pipe(
+  observeOn(asyncScheduler)
+).subscribe(console.log);
+
+console.log('End');
+```
+
+**Output:**
+```text
+Start
+End
+1
+2
+```
+
+### `subscribeOn()`
+
+**Meaning:** Source Observable ki subscription ko specified scheduler par schedule karta hai.
+
+```ts
+import { of, subscribeOn, asyncScheduler } from 'rxjs';
+
+console.log('Start');
+
+of(1, 2).pipe(
+  subscribeOn(asyncScheduler)
+).subscribe(console.log);
+
+console.log('End');
+```
+
+**Output:**
+```text
+Start
+End
+1
+2
+```
+
+**Difference:**
+
+| Operator | Main purpose |
+|---|---|
+| `observeOn()` | Downstream notifications reschedule |
+| `subscribeOn()` | Source subscription reschedule |
+
+**Interview point:** `observeOn()` notifications ko affect karta hai; `subscribeOn()` source subscription start ko schedule karta hai.
+
+---
+
+## 74. `materialize()` and `dematerialize()`
+
+### `materialize()`
+
+**Meaning:** `next`, `error`, aur `complete` notifications ko ordinary `Notification` values mein convert karta hai.
+
+```ts
+import { of, materialize } from 'rxjs';
+
+of(10, 20).pipe(
+  materialize()
+).subscribe(notification => {
+  console.log(notification.kind, notification.value);
+});
+```
+
+**Output:**
+```text
+N 10
+N 20
+C undefined
+```
+
+Kinds:
+- `N` = next
+- `E` = error
+- `C` = complete
+
+### `dematerialize()`
+
+**Meaning:** Notification objects ko wapas normal Observable notifications mein convert karta hai.
+
+```ts
+import { of, materialize, dematerialize } from 'rxjs';
+
+of(10, 20).pipe(
+  materialize(),
+  dematerialize()
+).subscribe({
+  next: console.log,
+  complete: () => console.log('Completed')
+});
+```
+
+**Output:**
+```text
+10
+20
+Completed
+```
+
+**Use case:** Notifications ko data ki tarah inspect, transform, ya store karna.
+
+---
+
+## 75. `toArray()`
+
+**Meaning:** Source ke saare emitted values collect karke completion par ek array emit karta hai.
+
+**Example:**
+```ts
+import { of, toArray } from 'rxjs';
+
+of(10, 20, 30).pipe(
+  toArray()
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+[10, 20, 30]
+```
+
+**Important:**
+- Array tabhi emit hota hai jab source complete hota hai.
+- Agar source kabhi complete nahi hota, array emit nahi hoga.
+- Large/infinite streams ke saath memory issue ho sakta hai.
+
+---
+
+## 76. `defaultIfEmpty()`
+
+**Meaning:** Source complete ho jaye aur koi value emit na hui ho, toh default value emit karta hai.
+
+**Example:**
+```ts
+import { EMPTY, defaultIfEmpty } from 'rxjs';
+
+EMPTY.pipe(
+  defaultIfEmpty('No data found')
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+No data found
+```
+
+**Non-empty example:**
+```ts
+import { of, defaultIfEmpty } from 'rxjs';
+
+of(10).pipe(
+  defaultIfEmpty(0)
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+10
+```
+
+**Understand:** Default value sirf tab emit hoti hai jab source empty complete ho.
+
+---
+
+## 77. `throwIfEmpty()`
+
+**Meaning:** Source bina koi value emit kiye complete ho, toh error throw karta hai.
+
+**Example:**
+```ts
+import { EMPTY, throwIfEmpty } from 'rxjs';
+
+EMPTY.pipe(
+  throwIfEmpty(() => new Error('No values received'))
+).subscribe({
+  next: console.log,
+  error: error => console.log(error.message)
+});
+```
+
+**Output:**
+```text
+No values received
+```
+
+**Difference:**
+
+| `defaultIfEmpty()` | `throwIfEmpty()` |
+|---|---|
+| Default value emit karta hai | Error emit karta hai |
+| Stream normally complete hoti hai | Stream error se terminate hoti hai |
+
+---
+
+# Part 2 – Phase 8: Advanced RxJS (78–89)
+
+## 78. Higher-order Observables
+
+**Meaning:** Aisa Observable jo values ke bajay other Observables emit karta hai, Higher-order Observable kehlata hai.
+
+**Example:**
+```ts
+import { of, interval, take, map } from 'rxjs';
+
+const higherOrder$ = of(1, 2).pipe(
+  map(value =>
+    interval(1000).pipe(
+      take(2),
+      map(count => value * 10 + count)
+    )
+  )
+);
+```
+
+`higherOrder$` ke andar Observable values emit ho rahi hain, numbers directly nahi.
+
+Flattening:
+```ts
+import { mergeAll } from 'rxjs';
+
+higherOrder$.pipe(
+  mergeAll()
+).subscribe(console.log);
+```
+
+**Output (approximately):**
+```text
+10
+20
+11
+21
+```
+
+Dono inner intervals concurrently run karte hain, isliye actual interleaving timing par depend karti hai.
+
+---
+
+## 79. Inner vs Outer Observable
+
+**Outer Observable:** Inner Observables create/emit karta hai.  
+**Inner Observable:** Actual values emit karta hai.
+
+**Example:**
+```ts
+import { of, interval, take, map, mergeAll } from 'rxjs';
+
+of(1, 2).pipe(
+  map(value =>
+    interval(1000).pipe(
+      take(2),
+      map(count => value * 10 + count)
+    )
+  ),
+  mergeAll()
+).subscribe(console.log);
+```
+
+**Understand:**
+- `of(1, 2)` = Outer Observable.
+- `interval(...)` = Inner Observable.
+- `map()` inner Observable create karta hai, subscribe nahi karta.
+- `mergeAll()` inner Observables ko subscribe karke values flatten karta hai.
+
+**Important:** Outer complete hone ke baad bhi active inner Observables complete hone tak flattened result active reh sakta hai.
+
+---
+
+## 80. Flattening Strategies
+
+Higher-order Observable ko flatten karne ke liye common operators:
+
+| Operator | Behavior | Typical use |
+|---|---|---|
+| `mergeMap()` | Multiple inner streams concurrently | Independent requests |
+| `concatMap()` | One at a time, order preserve | Sequential saves |
+| `switchMap()` | New inner aate hi previous cancel | Search/autocomplete |
+| `exhaustMap()` | Active inner ke dauran new outer values ignore | Prevent repeated submit |
+
+**Examples:**
+```ts
+source$.pipe(
+  mergeMap(value => apiCall(value))
+);
+
+source$.pipe(
+  concatMap(value => apiCall(value))
+);
+
+source$.pipe(
+  switchMap(value => apiCall(value))
+);
+
+source$.pipe(
+  exhaustMap(value => apiCall(value))
+);
+```
+
+**Remember:**
+- `mergeMap` = Concurrent
+- `concatMap` = Sequential
+- `switchMap` = Latest wins
+- `exhaustMap` = Ignore new values while busy
+
+---
+
+## 81. Backpressure Concepts
+
+**Meaning:** Producer fast values emit kare aur consumer slow process kare, toh values ko control/buffer karne ki need hoti hai.
+
+RxJS Observable mein Reactive Streams jaisa built-in demand-based backpressure protocol nahi hota. Isliye operators se rate/control strategy choose karte hain.
+
+**Useful operators:**
+
+```ts
+source$.pipe(debounceTime(300));  // Quiet period ke baad latest
+source$.pipe(throttleTime(1000)); // Time window mein first by default
+source$.pipe(auditTime(1000));    // Window ke end par latest
+source$.pipe(sampleTime(1000));   // Har interval par latest
+source$.pipe(bufferTime(1000));   // Values ko time-based arrays mein collect
+```
+
+**Use case:** Search box typing, scroll events, resize events, high-frequency streams.
+
+**Difference:**
+- `debounceTime` waits for silence.
+- `throttleTime` limits emissions during a time window.
+- `auditTime` emits latest at end of active window.
+- `sampleTime` periodically samples latest value.
+- `bufferTime` groups values into arrays.
+
+---
+
+## 82. Concurrency Control
+
+**Meaning:** Ek time par kitne inner Observables active ho sakte hain, ye limit karna.
+
+**Example:**
+```ts
+import { from, mergeMap, timer, map } from 'rxjs';
+
+from([1, 2, 3, 4, 5]).pipe(
+  mergeMap(
+    value => timer(1000).pipe(map(() => value)),
+    2
+  )
+).subscribe(console.log);
+```
+
+**Understand:**
+- `2` concurrency limit hai.
+- Maximum 2 inner Observables ek time par active honge.
+- Ek inner complete hone par queued next value process hogi.
+- Output order necessarily input order jaisa nahi hota.
+
+**Syntax:**
+```ts
+mergeMap(project, concurrent)
+```
+
+Default concurrency `Infinity` hoti hai.
+
+---
+
+## 83. Scheduling and Schedulers
+
+**Meaning:** Scheduler control karta hai ki work kab aur kis execution context/order mein schedule hoga.
+
+| Scheduler | General behavior |
+|---|---|
+| `queueScheduler` | Synchronous queue; nested tasks queued |
+| `asapScheduler` | Current synchronous work ke baad, asap |
+| `asyncScheduler` | Timer-based asynchronous scheduling |
+| `animationFrameScheduler` | Next browser animation frame |
+
+**Example – `queueScheduler`:**
+```ts
+import { queueScheduler } from 'rxjs';
+
+console.log('Start');
+
+queueScheduler.schedule(() => {
+  console.log('Task 1');
+
+  queueScheduler.schedule(() => {
+    console.log('Task 3');
+  });
+
+  console.log('Task 2');
+});
+
+console.log('End');
+```
+
+**Output:**
+```text
+Start
+Task 1
+Task 2
+Task 3
+End
+```
+
+**Remember:** Scheduler timing/order ko influence karta hai. `observeOn()` notifications schedule karta hai; `subscribeOn()` subscription schedule karta hai.
+
+---
+
+## 84. Error Propagation
+
+**Meaning:** Upstream Observable/operator ka error downstream tak propagate hota hai aur stream terminate karta hai, jab tak error handle na ho.
+
+**Example:**
+```ts
+import { of, map, catchError } from 'rxjs';
+
+of(1, 2, 3).pipe(
+  map(value => {
+    if (value === 2) {
+      throw new Error('Invalid value');
+    }
+    return value;
+  }),
+  catchError(error => of(`Handled: ${error.message}`))
+).subscribe({
+  next: console.log,
+  complete: () => console.log('Completed')
+});
+```
+
+**Output:**
+```text
+1
+Handled: Invalid value
+Completed
+```
+
+**Important:**
+- Error ke baad original stream ki later values emit nahi hoti.
+- `catchError()` replacement Observable par switch karta hai.
+- `retry()` source ko resubscribe karta hai.
+- `catchError()` ka placement important hai; woh upstream errors catch karta hai.
+
+---
+
+## 85. Cancellation Propagation
+
+**Meaning:** Subscription cancel karne par RxJS subscription chain mein teardown propagate karta hai.
+
+**Example:**
+```ts
+import { interval, finalize } from 'rxjs';
+
+const sub = interval(1000).pipe(
+  finalize(() => console.log('Inner/source cleanup'))
+).subscribe(console.log);
+
+setTimeout(() => {
+  sub.unsubscribe();
+  console.log('Unsubscribed');
+}, 3500);
+```
+
+**Output (approximate):**
+```text
+0
+1
+2
+Inner/source cleanup
+Unsubscribed
+```
+
+**Important:**
+- `unsubscribe()` active work ko cancel/teardown karta hai.
+- `finalize()` unsubscribe par bhi run hota hai.
+- `switchMap()` new outer value aane par previous inner ko cancel karta hai.
+- Angular `HttpClient` request unsubscribe karne par in-progress client request abort ho sakti hai; server-side work undo hone ki guarantee nahi.
+
+---
+
+## 86. Memory Leaks
+
+**Meaning:** Unneeded subscriptions/resources active reh jaayein aur memory/resources hold karte rahein, toh memory leak ho sakta hai.
+
+**Problem example:**
+```ts
+interval(1000).subscribe(console.log);
+// Component destroy hone ke baad bhi subscription active reh sakti hai.
+```
+
+**Solution 1 – `takeUntil()`:**
+```ts
+import { Subject, interval, takeUntil } from 'rxjs';
+
+class ExampleComponent {
+  private destroy$ = new Subject<void>();
+
+  start() {
+    interval(1000).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(console.log);
+  }
+
+  destroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}
+```
+
+**Important:** `takeUntil()` notifier ke `next()` par source stop karta hai. Sirf notifier `complete()` karna enough nahi.
+
+**Solution 2 – Modern Angular:**
+```ts
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+class ExampleComponent {
+  private destroyRef = inject(DestroyRef);
+
+  start() {
+    interval(1000).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(console.log);
+  }
+}
+```
+
+**Other options:** `AsyncPipe` automatically manages subscription lifecycle.
+
+---
+
+## 87. Subscription Management
+
+**Meaning:** Multiple subscriptions ko track aur clean up karna.
+
+**Using `Subscription.add()`:**
+```ts
+import { Subscription, interval } from 'rxjs';
+
+const parent = new Subscription();
+
+const sub1 = interval(1000).subscribe(console.log);
+const sub2 = interval(2000).subscribe(console.log);
+
+parent.add(sub1);
+parent.add(sub2);
+
+// Cleanup both child subscriptions:
+parent.unsubscribe();
+```
+
+**Important methods:**
+
+| Method/property | Purpose |
+|---|---|
+| `unsubscribe()` | Subscription cancel |
+| `add(child)` | Child subscription parent ke saath manage |
+| `remove(child)` | Child ko parent se detach; unsubscribe nahi karta |
+| `closed` | Subscription closed hai ya nahi |
+
+**Alternative:** Multiple streams ke liye shared `takeUntil(destroy$)` ya Angular `takeUntilDestroyed()` use kar sakte hain.
+
+---
+
+## 88. Marble Testing
+
+**Meaning:** Marble diagrams se Observable ke emissions, timing, completion, errors aur subscriptions test karte hain.
+
+**Symbols:**
+
+| Symbol | Meaning |
+|---|---|
+| `-` | Time passage (run mode mein 1 frame) |
+| `a`, `b` | Values |
+| `|` | Complete |
+| `#` | Error |
+| `^` | Subscription point |
+| `!` | Unsubscription point |
+
+**Example:**
+```ts
+import { TestScheduler } from 'rxjs/testing';
+import { map } from 'rxjs';
+
+const testScheduler = new TestScheduler((actual, expected) => {
+  expect(actual).toEqual(expected);
+});
+
+testScheduler.run(({ cold, expectObservable }) => {
+  const source$ = cold('-a-b-c-|');
+
+  const result$ = source$.pipe(
+    map(value => value.toUpperCase())
+  );
+
+  expectObservable(result$).toBe('-A-B-C-|');
+});
+```
+
+**Important helpers:**
+- `cold()` – subscription par start hone wala test Observable.
+- `hot()` – Test timeline par independently emit karta hai.
+- `expectObservable()` – Output notifications verify karta hai.
+- `expectSubscriptions()` – Subscription/unsubscription timing verify karta hai.
+
+**Cold vs Hot:**
+- Cold: Each subscription gets an independent execution.
+- Hot: Subscribers ongoing timeline observe karte hain; late subscriber earlier emissions miss kar sakta hai.
+
+---
+
+## 89. Custom RxJS Operators
+
+**Meaning:** Apni reusable Observable transformation/logic ko operator function ke roop mein create karna.
+
+### Example 1 – Custom operator using `pipe()`
+
+```ts
+import { filter, map, pipe, of } from 'rxjs';
+
+function evenDouble() {
+  return pipe(
+    filter((value: number) => value % 2 === 0),
+    map(value => value * 2)
+  );
+}
+
+of(1, 2, 3, 4, 5, 6).pipe(
+  evenDouble()
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+4
+8
+12
+```
+
+### Example 2 – Parameterized operator
+
+```ts
+import { Observable, map } from 'rxjs';
+
+function multiplyBy(factor: number) {
+  return (source: Observable<number>) =>
+    source.pipe(
+      map(value => value * factor)
+    );
+}
+
+of(1, 2, 3).pipe(
+  multiplyBy(5)
+).subscribe(console.log);
+```
+
+**Output:**
+```text
+5
+10
+15
+```
+
+### Example 3 – Generic operator using `tap()`
+
+```ts
+import { Observable, tap } from 'rxjs';
+
+function debugOperator<T>() {
+  return (source: Observable<T>) =>
+    source.pipe(
+      tap(value => console.log('Received:', value))
+    );
+}
+```
+
+**Understand:**
+- `source` original Observable hai.
+- `source.pipe(...)` new Observable chain return karta hai; source mutate nahi hota.
+- `T` generic type hai, isliye operator different data types handle kar sakta hai.
+- Existing operators se kaam ho toh unhe compose karna usually simpler aur safer hota hai.
+- `new Observable()` tab use karo jab custom subscription/teardown behavior genuinely required ho.
+
+---
+
+# Quick Revision – Topics 66–89
+
+| Topic | Main purpose |
+|---|---|
+| `catchError` | Error handle/replacement Observable |
+| `retry` | Error par resubscribe |
+| `retryWhen` | Notifier-controlled retry (legacy pattern) |
+| `timeout` | Time limit |
+| `finalize` | Cleanup on complete/error/unsubscribe |
+| `tap` | Side effects |
+| `delay` | Fixed notification delay |
+| `delayWhen` | Per-value duration |
+| `observeOn` | Reschedule notifications |
+| `subscribeOn` | Reschedule source subscription |
+| `materialize` | Notifications ko values banana |
+| `dematerialize` | Notification values ko normal notifications banana |
+| `toArray` | Values collect into array |
+| `defaultIfEmpty` | Empty source par default value |
+| `throwIfEmpty` | Empty source par error |
+| Higher-order Observable | Observable emitting Observables |
+| Inner vs Outer | Nested Observable structure |
+| Flattening | Inner Observables ko subscribe/flatten |
+| Backpressure | Fast emissions ko control/group |
+| Concurrency | Active inner count limit |
+| Schedulers | Work scheduling |
+| Error propagation | Errors downstream travel/terminate |
+| Cancellation | Unsubscribe/teardown propagation |
+| Memory leaks | Unneeded active resources |
+| Subscription management | Track and clean subscriptions |
+| Marble testing | Virtual-time stream tests |
+| Custom operators | Reusable stream logic |
+
+## Important Interview Differences
+
+1. `map()` transforms values; `filter()` selects values.
+2. `tap()` side effects ke liye hai; value transform nahi karta.
+3. `catchError()` replacement Observable par switch karta hai; original source resume nahi karta.
+4. `retry(2)` means initial attempt + 2 retries.
+5. `finalize()` complete, error aur unsubscribe tino par run hota hai.
+6. `delay()` fixed delay; `delayWhen()` per-value duration.
+7. `observeOn()` notifications reschedule; `subscribeOn()` source subscription reschedule.
+8. `switchMap()` previous inner cancel; `concatMap()` sequential; `mergeMap()` concurrent; `exhaustMap()` busy hone par new values ignore.
+9. `takeUntil()` notifier ke `next()` par source stop karta hai.
+10. `expectObservable()` output check karta hai; `expectSubscriptions()` subscription timing.
+11. `filter()` callback Boolean return karta hai; `map()` transformed value return karta hai.
+12. `toArray()` ko source completion chahiye.
+
+
 
 # Quick Revision
 

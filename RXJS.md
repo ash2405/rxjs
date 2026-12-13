@@ -92,18 +92,18 @@ Foundation
 77. X throwIfEmpty()
     
     Phase 8 – Advanced RxJS
-78. Higher-order Observables
-79. Inner vs Outer Observable
-80. Flattening strategies
-81. Backpressure concepts
-82. Concurrency control
-83. Scheduling and Schedulers
-84. Error propagation
-85. Cancellation propagation
-86. Memory leaks
-87. Subscription management
-88. Marble testing
-89. Custom RxJS operators
+78. X Higher-order Observables
+79. X Inner vs Outer Observable
+80. X Flattening strategies
+81. X Backpressure concepts
+82. X Concurrency control
+83. X Scheduling and Schedulers
+84. X Error propagation
+85. X Cancellation propagation
+86. X Memory leaks
+87. X Subscription management
+88. X Marble testing
+89. X Custom RxJS operators
     
     Phase 9 – RxJS with Angular
 90. HttpClient and Observables
